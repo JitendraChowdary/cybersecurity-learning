@@ -1,7 +1,7 @@
 # My First Python Program
 # Created by Jitendra Chowdary
 
- ame = "Jitendra"
+name = "Jitendra"
 goal = "Cybersecurity Engineer"
 
 print("Hello, GitHub!")
