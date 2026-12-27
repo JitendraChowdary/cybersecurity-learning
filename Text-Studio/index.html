@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Text Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#17243b;font:15px/1.5 "Segoe UI",system-ui,sans-serif}header{background:#14213b;color:white;padding:19px max(6vw,24px);display:flex;align-items:center;gap:12px}.logo{background:#6283ff;border-radius:12px;width:38px;height:38px;display:grid;place-items:center;font-size:21px;font-weight:700}.brand{font-size:20px;font-weight:650;letter-spacing:-.5px}.tag{margin-left:auto;color:#bfcceb;font-size:12px;letter-spacing:1px}main{max-width:1120px;margin:auto;padding:50px 24px}.eyebrow{font-size:12px;font-weight:700;letter-spacing:2px;color:#4965c5}h1{font-size:clamp(32px,5vw,54px);letter-spacing:-2px;line-height:1.12;margin:10px 0}p{color:#59677d;margin:0 0 28px}.panel,.metric{background:white;border:1px solid #dfe5ef;border-radius:18px;box-shadow:0 5px 18px #243b6010}.panel{padding:26px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}h2{font-size:21px;margin:0;letter-spacing:-.5px}button{border:1px solid #d4ddeb;background:white;color:#34445e;border-radius:9px;padding:9px 15px;font:600 14px system-ui;cursor:pointer}button:hover{background:#edf1ff}button:focus-visible,textarea:focus-visible{outline:3px solid #829aff;outline-offset:2px}textarea{width:100%;min-height:220px;resize:vertical;border:1px solid #cbd5e4;border-radius:12px;padding:17px;font:16px/1.65 system-ui;color:#17243b;background:#fbfcff}.foot{display:flex;justify-content:space-between;color:#68768a;font-size:13px;margin-top:9px}.section{margin:30px 0 14px;display:flex;align-items:center;justify-content:space-between}.live{color:#227755;font-size:13px;font-weight:600}.live:before{content:"";display:inline-block;width:8px;height:8px;background:#31ad77;border-radius:50%;margin-right:7px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.metric{padding:19px}.icon{width:34px;height:34px;background:#e9eeff;color:#4662cb;border-radius:9px;display:grid;place-items:center;font-weight:700;margin-bottom:14px}.value{font-size:32px;font-weight:700;letter-spacing:-1.5px;overflow-wrap:anywhere}.label{color:#59677d;font-size:14px}.detail{margin-top:20px}.barrow{margin-top:14px}.barlabel{display:flex;justify-content:space-between;color:#536178;font-size:14px}.track{background:#e9edf5;border-radius:20px;height:9px;overflow:hidden;margin-top:6px}.fill{height:100%;width:0;background:#6683ef;border-radius:20px;transition:width .15s}.muted{font-size:13px;color:#66748a;margin:22px 0 0;text-align:center}@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}main{padding:28px 16px}.panel{padding:18px}.tag{display:none}}
+</style>
+</head>
+<body>
+<header><div class="logo">T</div><div class="brand">Text Studio</div><div class="tag">ANALYTICS WORKSPACE</div></header>
+<main>
+<div class="eyebrow">TEXT ANALYTICS</div>
+<h1>Text analyzer</h1>
+<p>Explore text length, structure, and composition in real time.</p>
+<section class="panel">
+<div class="top"><h2>Text input</h2><div><button id="sample">Load sample</button> <button id="clear">Clear</button></div></div>
+<textarea id="input" aria-label="Text to analyze" placeholder="Type or paste your text here…"></textarea>
+<div class="foot"><span>Live analysis</span><span id="limit">0 characters</span></div>
+</section>
+<div class="section"><h2>Overview</h2><span class="live">Live</span></div>
+<div class="grid">
+<div class="metric"><div class="icon">Aa</div><div class="value" id="chars">0</div><div class="label">Characters</div></div>
+<div class="metric"><div class="icon">W</div><div class="value" id="words">0</div><div class="label">Words</div></div>
+<div class="metric"><div class="icon">¶</div><div class="value" id="lines">0</div><div class="label">Lines</div></div>
+<div class="metric"><div class="icon">≡</div><div class="value" id="sentences">0</div><div class="label">Sentences</div></div>
+</div>
+<section class="panel detail"><h2>Character composition</h2>
+<div id="bars"></div></section>
+<div class="muted">Text is analyzed locally in your browser.</div>
+</main>
+<script>
+const input=document.getElementById('input');
+const categories=[['Letters',c=>/\p{L}/u.test(c)],['Numbers',c=>/\p{N}/u.test(c)],['Whitespace',c=>/\s/u.test(c)],['Other characters',c=>!/[\p{L}\p{N}\s]/u.test(c)]];
+const bars=document.getElementById('bars');
+categories.forEach(([name],i)=>{const row=document.createElement('div');row.className='barrow';row.innerHTML='<div class="barlabel"><span>'+name+'</span><span id="pct'+i+'">0%</span></div><div class="track"><div class="fill" id="fill'+i+'"></div></div>';bars.append(row)});
+function update(){const s=input.value;const chars=Array.from(s);const words=s.trim()?s.trim().split(/\s+/u).length:0;const sentences=(s.match(/[^.!?]+[.!?]+|[^.!?]+$/gu)||[]).filter(x=>x.trim()).length;
+for(const [id,n] of Object.entries({chars:chars.length,words,lines:s? s.split(/\r\n|\r|\n/).length:0,sentences})){document.getElementById(id).textContent=n.toLocaleString()}
+document.getElementById('limit').textContent=chars.length.toLocaleString()+' characters';
+categories.forEach(([,test],i)=>{const n=chars.filter(test).length;const pct=chars.length?Math.round(n/chars.length*100):0;document.getElementById('pct'+i).textContent=pct+'%';document.getElementById('fill'+i).style.width=pct+'%'})}
+input.addEventListener('input',update);
+document.getElementById('sample').onclick=()=>{input.value='Project summary\nThe design review is scheduled for Friday. The team will share 3 recommendations.';update()};
+document.getElementById('clear').onclick=()=>{input.value='';update();input.focus()};update();
+</script>
+</body>
+</html>
